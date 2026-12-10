@@ -20,23 +20,29 @@ export class VerifyEmailComponent implements OnInit {
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token');
 
+    console.log('Verification token received:', !!token);
+
     if (!token) {
       this.status.set('error');
-      this.message.set('Invalid verification link. No token was provided.');
+      this.message.set('Invalid verification link. No token found.');
       return;
     }
 
     this.authService.verifyEmail(token).subscribe({
       next: (response) => {
+        console.log('Verification response:', response);
+
         this.status.set('success');
-        this.message.set(response.message || 'Your email has been successfully verified.');
+        this.message.set(response.message || 'Your email has been successfully verified!');
       },
       error: (error) => {
+        console.error('Verification error:', error);
+
         this.status.set('error');
         this.message.set(
           error.error?.error?.message ||
             error.error?.message ||
-            'Email verification failed. Your link may be invalid or expired.',
+            'Email verification failed. Please try again.',
         );
       },
     });
