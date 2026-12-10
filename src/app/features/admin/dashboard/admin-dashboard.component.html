@@ -1,0 +1,343 @@
+
+<div class="admin-layout">
+
+  <!-- TOP NAVIGATION -->
+  <header class="top-navigation">
+
+    <div class="nav-brand">
+      <div class="brand-text">
+        <h1>Admin Panel</h1>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <nav class="main-nav">
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        Overview
+      </a>
+
+      <a
+        routerLink="/admin/tasks"
+        routerLinkActive="active"
+        class="nav-link">
+        Tasks
+      </a>
+
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        User Management
+      </a>
+    </nav>
+
+    <div class="nav-account">
+      <div class="account-info">
+        <div class="account-details">
+          <strong>{{ currentUser()?.name || 'Administrator' }}</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        Logout
+      </button>
+    </div>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <div class="dashboard-content">
+
+      <!-- PAGE INTRO -->
+      <section class="page-heading">
+        <div>
+          <span class="page-eyebrow">ADMINISTRATION</span>
+          <h2>Dashboard Overview</h2>
+          <p>
+            Welcome back, {{ currentUser()?.name || 'Administrator' }}.
+            Here's what's happening in your system today.
+          </p>
+        </div>
+
+        <button
+          class="refresh-button"
+          (click)="refreshDashboard()"
+          [disabled]="loadingStats() || loadingTasks()">
+          Refresh Dashboard
+        </button>
+      </section>
+
+      <!-- LOADING -->
+      @if (loadingStats()) {
+        <div class="loading-message">
+          <span class="loading-spinner"></span>
+          Loading dashboard statistics...
+        </div>
+      }
+
+      <!-- ERROR -->
+      @if (statsError()) {
+        <div class="error-message">
+          <span>{{ statsError() }}</span>
+          <button (click)="loadStats()">Try again</button>
+        </div>
+      }
+
+      <!-- STATISTICS -->
+      @if (stats(); as data) {
+
+        <section class="stats-section">
+
+          <div class="section-title">
+            <div>
+              <h3>System Statistics</h3>
+              <p>A quick overview of your system activity</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+
+            <div class="stat-card users-card">
+              <div class="stat-top">
+                <span class="stat-label">Total Users</span>
+              </div>
+              <h2>{{ data.users.total }}</h2>
+              <p>{{ data.users.active }} active users</p>
+              <div class="stat-bottom">
+                Registered accounts
+              </div>
+            </div>
+
+            <div class="stat-card tasks-card">
+              <div class="stat-top">
+                <span class="stat-label">Total Tasks</span>
+              </div>
+              <h2>{{ data.tasks.total }}</h2>
+              <p>All registered tasks</p>
+              <div class="stat-bottom">
+                System task records
+              </div>
+            </div>
+
+            <div class="stat-card pending-card">
+              <div class="stat-top">
+                <span class="stat-label">Pending Tasks</span>
+              </div>
+              <h2>{{ data.tasks.pending }}</h2>
+              <p>Waiting to be completed</p>
+              <div class="stat-bottom">
+                Awaiting action
+              </div>
+            </div>
+
+
+            <div class="stat-card completed-card">
+              <div class="stat-top">
+                <span class="stat-label">Completed Tasks</span>
+              </div>
+              <h2>{{ data.tasks.completed }}</h2>
+              <p>Successfully completed</p>
+              <div class="stat-bottom">
+                Finished tasks
+              </div>
+            </div>
+
+            <div class="stat-card overdue-card">
+              <div class="stat-top">
+                <span class="stat-label">Overdue Tasks</span>
+              </div>
+              <h2>{{ data.tasks.overdue }}</h2>
+              <p>Past their due date</p>
+              <div class="stat-bottom">
+                Requires attention
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- SECONDARY STATISTICS -->
+        <section class="details-section">
+
+          <div class="section-title">
+            <div>
+              <h3>System Breakdown</h3>
+              <p>Detailed account and task information</p>
+            </div>
+          </div>
+
+          <div class="details-grid">
+
+            <div class="details-card">
+              <div class="details-card-heading">
+                <div>
+                  <h3>User Summary</h3>
+                  <p>Registered account breakdown</p>
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <span>Administrators</span>
+                <strong>{{ data.users.admins }}</strong>
+              </div>
+
+              <div class="detail-row">
+                <span>Regular Users</span>
+                <strong>{{ data.users.regularUsers }}</strong>
+              </div>
+
+              <div class="detail-row">
+                <span>Active Users</span>
+                <strong class="success-text">{{ data.users.active }}</strong>
+              </div>
+
+              <div class="detail-row">
+                <span>Inactive Users</span>
+                <strong class="danger-text">{{ data.users.inactive }}</strong>
+              </div>
+            </div>
+
+            <div class="details-card">
+              <div class="details-card-heading">
+                <div>
+                  <h3>Task Priority</h3>
+                  <p>Tasks grouped by priority</p>
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <span>High Priority</span>
+                <strong class="danger-text">{{ data.priorities.high }}</strong>
+              </div>
+
+              <div class="detail-row">
+                <span>Medium Priority</span>
+                <strong class="warning-text">{{ data.priorities.medium }}</strong>
+              </div>
+
+              <div class="detail-row">
+                <span>Low Priority</span>
+                <strong class="success-text">{{ data.priorities.low }}</strong>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      }
+
+      <!-- RECENT TASKS -->
+      <section class="recent-section">
+
+        <div class="section-title recent-title">
+          <div>
+            <h3>Recent Tasks</h3>
+            <p>Latest tasks created in the system</p>
+          </div>
+
+          <span class="recent-label">LATEST ACTIVITY</span>
+        </div>
+
+        @if (loadingTasks()) {
+          <div class="loading-message">
+            <span class="loading-spinner"></span>
+            Loading recent tasks...
+          </div>
+        }
+
+        @if (tasksError()) {
+          <div class="error-message">
+            <span>{{ tasksError() }}</span>
+            <button (click)="loadRecentTasks()">Try again</button>
+          </div>
+        }
+
+        @if (!loadingTasks() && !tasksError()) {
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task Information</th>
+                  <th>Assigned User</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Due Date</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (task of recentTasks(); track task.id) {
+                  <tr>
+                    <td>
+                      <div class="task-information">
+                        <strong>{{ task.title }}</strong>
+                        <small>#{{ task.id }}</small>
+                      </div>
+                    </td>
+
+                    <td>
+                      @if (task.user) {
+                        <div class="assigned-user">
+                          <span>{{ task.user.name }}</span>
+                        </div>
+                      } @else {
+                        <span class="muted">Unassigned</span>
+                      }
+                    </td>
+
+                    <td>
+                      <span
+                        class="priority-badge"
+                        [ngClass]="'priority-' + task.priority.toLowerCase()">
+                        {{ task.priority }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span
+                        class="status-badge"
+                        [ngClass]="'status-' + task.status.toLowerCase()">
+                        {{ task.status.replace('_', ' ') }}
+                      </span>
+                    </td>
+
+                    <td class="due-date">
+                      {{ task.dueDate ? (task.dueDate | date:'MMM d, y') : 'No due date' }}
+                    </td>
+                  </tr>
+                }
+
+                @if (recentTasks().length === 0) {
+                  <tr>
+                    <td colspan="5" class="empty-state">
+                      <strong>No recent tasks</strong>
+                      <p>No tasks have been created yet.</p>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="dashboard-footer">
+        <span>Admin Management System</span>
+        <span>Dashboard Overview</span>
+      </footer>
+
+    </div>
+
+  </main>
+
+</div>

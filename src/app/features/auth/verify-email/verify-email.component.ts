@@ -8,7 +8,8 @@ import { AuthService } from '../../../core/services/auth.service';
    selector: 'app-verify-email',
    standalone: true,
    imports: [CommonModule, RouterLink],
-   templateUrl: './verify-email.component.html'
+   templateUrl: './verify-email.component.html',
+   styleUrl: './verify-email.component.css'
 })
 export class VerifyEmailComponent implements OnInit {
    private route = inject(ActivatedRoute);

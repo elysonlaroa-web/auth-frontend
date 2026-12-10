@@ -1,0 +1,235 @@
+
+<div class="user-layout">
+
+  <!-- TOP NAVIGATION -->
+  <header class="top-navigation">
+
+    <div class="nav-brand">
+      <div class="brand-text">
+        <h1>User Panel</h1>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <nav class="navigation-links">
+
+      <a
+        routerLink="/user/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        Overview
+      </a>
+
+      <a
+        routerLink="/user/tasks"
+        routerLinkActive="active"
+        class="nav-link">
+        My Tasks
+      </a>
+
+    </nav>
+
+    <div class="nav-account">
+
+      <div class="account-details">
+        <strong>{{ currentUser()?.name || 'User' }}</strong>
+        <span>User</span>
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back! Here's an overview of your account and activities.</p>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <!-- WELCOME SECTION -->
+      <section class="welcome-section">
+
+        <div class="welcome-text">
+          <span class="section-label">PERSONAL OVERVIEW</span>
+          <h2>Hello, {{ currentUser()?.name || 'User' }}!</h2>
+          <p>Welcome to your personal dashboard.</p>
+        </div>
+
+        <div class="welcome-date">
+          <span>Member Since</span>
+          <strong>{{ memberSince }}</strong>
+        </div>
+
+      </section>
+
+      <!-- ACCOUNT SUMMARY -->
+      <section class="stats-grid">
+
+        <div class="summary-card">
+          <div class="summary-content">
+            <span class="summary-label">Account Role</span>
+            <h2>{{ currentUser()?.role || 'User' }}</h2>
+            <p>Your assigned account role</p>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-content">
+            <span class="summary-label">Age</span>
+            <h2>{{ accountAge }}</h2>
+            <p>Your registered age</p>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-content">
+            <span class="summary-label">Account Status</span>
+
+            <h2
+              [class.status-active]="currentUser()?.isActive"
+              [class.status-inactive]="!currentUser()?.isActive">
+              {{ currentUser()?.isActive ? 'Active' : 'Inactive' }}
+            </h2>
+
+            <p>Current account status</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PROFILE AND ACTIVITIES -->
+      <section class="content-grid">
+
+        <!-- PROFILE PANEL -->
+        <section class="dashboard-panel profile-panel" id="profile">
+
+          <div class="panel-heading">
+            <div>
+              <h2>My Profile</h2>
+              <p>View your personal account information.</p>
+            </div>
+          </div>
+
+          <!-- PROFILE OVERVIEW -->
+          <div class="profile-overview">
+
+            <h3>{{ currentUser()?.name || 'User' }}</h3>
+
+            <p>
+              {{ currentUser()?.email || 'No email available' }}
+            </p>
+
+            <span class="role-badge">
+              {{ currentUser()?.role || 'User' }}
+            </span>
+
+          </div>
+
+          <!-- PROFILE DETAILS -->
+          <div class="profile-details">
+
+            <div class="detail-row">
+              <span>Full Name</span>
+              <strong>
+                {{ currentUser()?.name || 'Not available' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Email Address</span>
+              <strong>
+                {{ currentUser()?.email || 'Not available' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Account Role</span>
+              <strong>
+                {{ currentUser()?.role || 'User' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Age</span>
+              <strong>{{ accountAge }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Member Since</span>
+              <strong>{{ memberSince }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Account Status</span>
+
+              <strong
+                [class.status-active]="currentUser()?.isActive"
+                [class.status-inactive]="!currentUser()?.isActive">
+                {{ currentUser()?.isActive ? 'Active' : 'Inactive' }}
+              </strong>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ACTIVITIES PANEL -->
+        <section class="dashboard-panel activity-panel">
+
+          <div class="panel-heading">
+            <div>
+              <h2>My Activities</h2>
+              <p>Monitor your personal task activities.</p>
+            </div>
+
+            <a
+              routerLink="/user/tasks"
+              class="view-all-link">
+              View My Tasks
+            </a>
+          </div>
+
+          <div class="empty-state">
+
+            <span class="empty-state-label">TASK MANAGEMENT</span>
+
+            <h3>Your Task Overview</h3>
+
+            <p>
+              Your personal task statistics and activities will appear here.
+              You can manage and monitor your assigned tasks in the My Tasks
+              section.
+            </p>
+
+            <a
+              routerLink="/user/tasks"
+              class="primary-button">
+              Go to My Tasks
+            </a>
+
+          </div>
+
+        </section>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</div>

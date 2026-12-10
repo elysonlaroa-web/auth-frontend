@@ -1,60 +1,96 @@
 
 <div class="auth-container">
 
-   <div class="auth-card">
+  <!-- LEFT: BRANDING SECTION -->
+  <section class="branding-section">
+    <div class="branding-content">
 
-       @switch (status()) {
+      <div class="brand-header">
+        <h2>Management System</h2>
+        <span>ACCOUNT MANAGEMENT PLATFORM</span>
+      </div>
 
-           @case ('loading') {
+      <div class="branding-message">
+        <h1>Secure your account. Verify your identity.</h1>
 
-               <div class="loading-state">
+        <p>
+          Email verification helps protect your account and
+          ensures that your registered email address is valid.
+        </p>
+      </div>
 
-                   <div class="spinner"></div>
+      <div class="branding-footer">
+        <p>Secure account access and management.</p>
+      </div>
 
-                   <h2>Verifying your email...</h2>
+    </div>
+  </section>
 
-               </div>
+  <!-- RIGHT: VERIFICATION SECTION -->
+  <section class="verification-section">
+    <div class="verification-wrapper">
 
-           }
+      @switch (status()) {
 
-           @case ('success') {
+        @case ('loading') {
+          <div class="loading-state">
 
-               <div class="success-state">
+            <div class="spinner"></div>
 
-                   <div class="icon success-icon">✓</div>
+            <h2>Verifying your email...</h2>
 
-                   <h2>Email Verified!</h2>
+            <p>
+              Please wait while we confirm your email address.
+            </p>
 
-                   <p>{{ message() }}</p>
+          </div>
+        }
 
-                   <a routerLink="/auth/login" class="btn btn-primary">
-                       Go to Login
-                   </a>
+        @case ('success') {
+          <div class="success-state">
 
-               </div>
+            <span class="status-label success-label">
+              VERIFICATION COMPLETE
+            </span>
 
-           }
+            <h2>Email Verified!</h2>
 
-           @case ('error') {
+            <p>{{ message() }}</p>
 
-               <div class="error-state">
+            <a
+              routerLink="/auth/login"
+              class="btn btn-primary"
+            >
+              Go to Login
+            </a>
 
-                   <div class="icon error-icon">✗</div>
+          </div>
+        }
 
-                   <h2>Verification Failed</h2>
+        @case ('error') {
+          <div class="error-state">
 
-                   <p>{{ message() }}</p>
+            <span class="status-label error-label">
+              VERIFICATION FAILED
+            </span>
 
-                   <a routerLink="/auth/login" class="btn btn-secondary">
-                       Back to Login
-                   </a>
+            <h2>Verification Failed</h2>
 
-               </div>
+            <p>{{ message() }}</p>
 
-           }
+            <a
+              routerLink="/auth/login"
+              class="btn btn-secondary"
+            >
+              Back to Login
+            </a>
 
-       }
+          </div>
+        }
 
-   </div>
+      }
+
+    </div>
+  </section>
 
 </div>

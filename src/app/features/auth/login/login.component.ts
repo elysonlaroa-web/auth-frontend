@@ -1,8 +1,7 @@
-
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -12,15 +11,12 @@ import { AuthService } from '../../../core/services/auth.service';
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
 
   showPassword = signal(false);
-
-  private returnUrl = '/dashboard';
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -29,10 +25,6 @@ export class LoginComponent implements OnInit {
 
   isLoading = this.authService.isLoading;
   error = this.authService.error;
-
-  ngOnInit(): void {
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
-  }
 
   onSubmit(): void {
     if (this.loginForm.invalid) {
@@ -49,7 +41,13 @@ export class LoginComponent implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.router.navigateByUrl(this.returnUrl);
+          const user = this.authService.currentUser();
+
+          if (user?.role === 'admin') {
+            this.router.navigate(['/admin/dashboard']);
+          } else {
+            this.router.navigate(['/user/dashboard']);
+          }
         },
         error: (error) => {
           console.error('Login failed:', error);

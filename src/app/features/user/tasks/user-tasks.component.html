@@ -1,0 +1,473 @@
+
+<div class="user-layout">
+
+  <!-- TOP NAVIGATION -->
+  <header class="top-navigation">
+
+    <div class="nav-brand">
+      <div class="brand-text">
+        <h1>User Panel</h1>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <nav class="navigation-links">
+
+      <a
+        routerLink="/user/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        Overview
+      </a>
+
+      <a
+        routerLink="/user/tasks"
+        routerLinkActive="active"
+        class="nav-link">
+        My Tasks
+      </a>
+
+    </nav>
+
+    <div class="nav-account">
+
+      <div class="account-details">
+        <strong>{{ authService.currentUser()?.name || 'User' }}</strong>
+        <span>User</span>
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+        Logout
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <section class="content">
+
+      <!-- PAGE HEADER -->
+      <section class="page-heading">
+
+        <div class="heading-text">
+          <span class="section-label">PERSONAL WORKSPACE</span>
+          <h1>My Tasks</h1>
+
+          <p>
+            {{ totalTasks }} total tasks
+            <span class="summary-separator">|</span>
+            {{ pendingTasks }} Pending
+            <span class="summary-separator">|</span>
+            {{ completedTasks }} Done
+            <span class="summary-separator">|</span>
+            {{ disabledTasks }} Disabled
+          </p>
+        </div>
+
+        <div class="heading-actions">
+
+          <button
+            type="button"
+            class="primary-button"
+            (click)="openCreateModal()">
+            New Task
+          </button>
+
+          <button
+            type="button"
+            class="refresh-button"
+            (click)="refreshTasks()"
+            [disabled]="loading">
+            {{ loading ? 'Refreshing...' : 'Refresh' }}
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- ALERTS -->
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="success-message" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <!-- CREATE / EDIT FORM -->
+      <section class="task-form-panel" *ngIf="showModal">
+
+        <div class="form-panel-header">
+
+          <div>
+            <h2>
+              {{ isEditing ? 'Edit Task' : 'Create New Task' }}
+            </h2>
+
+            <p>
+              {{
+                isEditing
+                  ? 'Update your task information.'
+                  : 'Fill in the details to create a new task.'
+              }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            (click)="closeModal()">
+            Close
+          </button>
+
+        </div>
+
+        <form (ngSubmit)="saveTask()">
+
+          <div class="form-group">
+            <label for="taskTitle">
+              Task Title <span>*</span>
+            </label>
+
+            <input
+              id="taskTitle"
+              type="text"
+              name="title"
+              [(ngModel)]="taskForm.title"
+              placeholder="Enter task title"
+              maxlength="150"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDescription">
+              Description
+            </label>
+
+            <textarea
+              id="taskDescription"
+              name="description"
+              [(ngModel)]="taskForm.description"
+              rows="4"
+              placeholder="Enter task description">
+            </textarea>
+          </div>
+
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="taskPriority">
+                Priority
+              </label>
+
+              <select
+                id="taskPriority"
+                name="priority"
+                [(ngModel)]="taskForm.priority">
+
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+
+              </select>
+            </div>
+
+
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueDate">
+              Due Date
+            </label>
+
+            <input
+              id="taskDueDate"
+              type="date"
+              name="dueDate"
+              [(ngModel)]="taskForm.dueDate">
+          </div>
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              [disabled]="saving"
+              (click)="closeModal()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="saving">
+              {{
+                saving
+                  ? 'Saving...'
+                  : (isEditing ? 'Update Task' : 'Create Task')
+              }}
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+      <!-- TASK PANEL -->
+      <section class="task-panel">
+
+        <!-- PANEL HEADING -->
+        <div class="panel-heading">
+
+          <div>
+            <h2>My Task List</h2>
+            <p>View and manage tasks assigned to your account.</p>
+          </div>
+
+          <span class="task-count">
+            {{ totalTasks }} tasks
+          </span>
+
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters">
+
+          <div class="search-box">
+            <input
+              type="text"
+              name="search"
+              placeholder="Search tasks..."
+              [(ngModel)]="search"
+              (ngModelChange)="onFilterChange()">
+          </div>
+
+          <div class="status-filters">
+
+            <button
+              type="button"
+              [class.active]="selectedStatus === ''"
+              (click)="setStatusFilter('')">
+              All
+            </button>
+
+            <button
+              type="button"
+              [class.active]="selectedStatus === 'pending'"
+              (click)="setStatusFilter('pending')">
+              Pending
+            </button>
+
+            <button
+              type="button"
+              [class.active]="selectedStatus === 'completed'"
+              (click)="setStatusFilter('completed')">
+              Done
+            </button>
+
+          </div>
+
+          <select
+            class="priority-filter"
+            name="priorityFilter"
+            [(ngModel)]="selectedPriority"
+            (ngModelChange)="onFilterChange()">
+
+            <option value="">All Priorities</option>
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
+
+          </select>
+
+        </div>
+
+        <!-- LOADING -->
+        <div class="loading-message" *ngIf="loading">
+          <div class="loader"></div>
+          <p>Loading your tasks...</p>
+        </div>
+
+        <!-- TASK TABLE -->
+        <div class="table-wrapper" *ngIf="!loading">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Task Details</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let task of tasks; let i = index">
+
+                <!-- CONTINUOUS DISPLAY NUMBER -->
+                <td class="task-id">
+                  #{{ (currentPage - 1) * pageLimit + i + 1 }}
+                </td>
+
+                <!-- TASK INFORMATION -->
+                <td class="task-details">
+
+                  <strong>{{ task.title }}</strong>
+
+                  <span>
+                    {{ task.description || 'No description provided' }}
+                  </span>
+
+                  <span
+                    class="disabled-label"
+                    *ngIf="!task.isActive">
+                    Disabled by Admin
+                  </span>
+
+                </td>
+
+                <!-- PRIORITY -->
+                <td>
+                  <span
+                    class="priority-badge"
+                    [ngClass]="'priority-' + task.priority">
+                    {{ getPriorityLabel(task.priority) }}
+                  </span>
+                </td>
+
+                <!-- STATUS -->
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="'status-' + task.status">
+                    {{ getStatusLabel(task.status) }}
+                  </span>
+                </td>
+
+                <!-- DUE DATE -->
+                <td class="due-date">
+                  {{
+                    task.dueDate
+                      ? (task.dueDate | date:'yyyy-MM-dd')
+                      : 'No due date'
+                  }}
+                </td>
+
+                <!-- ACTIONS -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      type="button"
+                      class="mark-done-button"
+                      *ngIf="task.status !== 'completed' && task.isActive"
+                      [disabled]="changingStatusId === task.id"
+                      (click)="markTaskDone(task)">
+
+                      {{
+                        changingStatusId === task.id
+                          ? 'Updating...'
+                          : 'Mark Done'
+                      }}
+
+                    </button>
+
+                    <button
+                      type="button"
+                      class="reopen-button"
+                      *ngIf="task.status === 'completed' && task.isActive"
+                      [disabled]="changingStatusId === task.id"
+                      (click)="reopenTask(task)">
+                      Reopen
+                    </button>
+
+                    <button
+                      type="button"
+                      class="edit-button"
+                      *ngIf="task.isActive"
+                      (click)="openEditModal(task)">
+                      Edit
+                    </button>
+
+                    <span
+                      class="disabled-label"
+                      *ngIf="!task.isActive">
+                      Disabled by Admin
+                    </span>
+
+                  </div>
+                </td>
+
+              </tr>
+
+              <!-- EMPTY STATE -->
+              <tr *ngIf="tasks.length === 0">
+
+                <td colspan="6" class="empty-state">
+
+                  <strong>No tasks found</strong>
+
+                  <p>
+                    Create a new task or adjust your search filters.
+                  </p>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination" *ngIf="!loading">
+
+          <span>
+            Showing {{ tasks.length }} of {{ totalTasks }} tasks
+          </span>
+
+          <div class="pagination-controls">
+
+            <button
+              type="button"
+              (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage <= 1">
+              Previous
+            </button>
+
+            <span>
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+
+            <button
+              type="button"
+              (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage >= totalPages">
+              Next
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</div>

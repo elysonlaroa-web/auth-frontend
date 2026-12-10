@@ -1,135 +1,231 @@
+
 <div class="auth-container">
-    <div class="auth-card">
 
-        <h1>Welcome Back</h1>
-        <p class="subtitle">Sign in to your account</p>
+  <!-- LEFT BRANDING SECTION -->
+  <section class="branding-section">
 
-        @if (error()) {
-            <div class="alert alert-error">
-                {{ error() }}
-            </div>
-        }
+    <div class="branding-content">
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="brand-header">
+        <h2>Management System</h2>
+        <span>ACCOUNT MANAGEMENT PLATFORM</span>
+      </div>
 
-            <!-- Email -->
-            <div class="form-group">
-                <label for="email">Email</label>
+      <div class="branding-message">
+        <span class="section-label">WELCOME TO YOUR WORKSPACE</span>
 
-                <input
-                    type="email"
-                    id="email"
-                    formControlName="email"
-                    placeholder="you@example.com"
-                    [class.error]="f.email.touched && f.email.invalid"
-                >
+        <h1>
+          Manage your work.
+          <br>
+          Stay organized.
+          <br>
+          Move forward.
+        </h1>
 
-                @if (f.email.touched && f.email.invalid) {
-                    <small class="error-message">
-                        @if (f.email.errors?.['required']) {
-                            Email is required
-                        }
-
-                        @if (f.email.errors?.['email']) {
-                            Please enter a valid email
-                        }
-                    </small>
-                }
-            </div>
-
-            <!-- Password -->
-            <div class="form-group">
-                <label for="password">Password</label>
-
-                <div class="password-wrapper">
-                    <input
-                        [type]="showPassword() ? 'text' : 'password'"
-                        id="password"
-                        formControlName="password"
-                        placeholder="••••••••"
-                        [class.error]="f.password.touched && f.password.invalid"
-                    >
-
-                    @if (f.password.value) {
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            (click)="showPassword.set(!showPassword())"
-                            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-                        >
-                            @if (showPassword()) {
-                                <!-- Eye-off icon -->
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M3 3l18 18"/>
-                                    <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"/>
-                                    <path d="M9.88 5.09A10.6 10.6 0 0 1 12 5 c5 0 9 5 9 7a9.4 9.4 0 0 1-2.16 3.19"/>
-                                    <path d="M6.61 6.61C3.94 8.42 3 11 3 12 c0 2 4 7 9 7a10.6 10.6 0 0 0 4.11-.82"/>
-                                </svg>
-                            } @else {
-                                <!-- Eye icon -->
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                </svg>
-                            }
-                        </button>
-                    }
-                </div>
-
-                @if (f.password.touched && f.password.invalid) {
-                    <small class="error-message">
-                        @if (f.password.errors?.['required']) {
-                            Password is required
-                        }
-
-                        @if (f.password.errors?.['minlength']) {
-                            Password must be at least 8 characters
-                        }
-                    </small>
-                }
-            </div>
-
-            <!-- Forgot Password -->
-            <div class="form-actions">
-                <a routerLink="/auth/forgot-password" class="link">
-                    Forgot password?
-                </a>
-            </div>
-
-            <!-- Submit -->
-            <button
-                type="submit"
-                class="btn btn-primary"
-                [disabled]="isLoading()"
-            >
-                @if (isLoading()) {
-                    Signing in...
-                } @else {
-                    Sign In
-                }
-            </button>
-
-        </form>
-
-        <!-- Footer -->
-        <p class="auth-footer">
-            Don't have an account?
-            <a routerLink="/auth/register" class="link">Sign up</a>
+        <p>
+          Access your account to manage tasks, monitor activities,
+          and keep your work organized in one place.
         </p>
+      </div>
+
+      <div class="branding-footer">
+        <span>Secure Account Access</span>
+        <span>Management System</span>
+      </div>
 
     </div>
+
+  </section>
+
+
+  <!-- RIGHT LOGIN SECTION -->
+  <section class="login-section">
+
+    <div class="login-wrapper">
+
+      <div class="login-heading">
+        <span class="login-label">ACCOUNT ACCESS</span>
+
+        <h1>Welcome Back</h1>
+
+        <p>
+          Sign in to your account to continue.
+        </p>
+      </div>
+
+
+      <!-- ERROR MESSAGE -->
+      @if (error()) {
+        <div class="alert alert-error">
+          {{ error() }}
+        </div>
+      }
+
+
+      <!-- LOGIN FORM -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <!-- EMAIL -->
+        <div class="form-group">
+
+          <label for="email">Email Address</label>
+
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            [class.error]="f.email.touched && f.email.invalid"
+          >
+
+          @if (f.email.touched && f.email.invalid) {
+            <small class="error-message">
+
+              @if (f.email.errors?.['required']) {
+                Email is required.
+              }
+
+              @if (f.email.errors?.['email']) {
+                Please enter a valid email address.
+              }
+
+            </small>
+          }
+
+        </div>
+
+
+        <!-- PASSWORD -->
+        <div class="form-group">
+
+          <label for="password">Password</label>
+
+          <div class="password-wrapper">
+
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [class.error]="f.password.touched && f.password.invalid"
+            >
+
+            @if (f.password.value) {
+              <button
+                type="button"
+                class="toggle-password"
+                (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+
+                @if (showPassword()) {
+
+                  <!-- Eye-off -->
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"/>
+                    <path d="M9.88 5.09A10.6 10.6 0 0 1 12 5c5 0 9 5 9 7a9.4 9.4 0 0 1-2.16 3.19"/>
+                    <path d="M6.61 6.61C3.94 8.42 3 11 3 12c0 2 4 7 9 7a10.6 10.6 0 0 0 4.11-.82"/>
+                  </svg>
+
+                } @else {
+
+                  <!-- Eye -->
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+
+                }
+
+              </button>
+            }
+
+          </div>
+
+          @if (f.password.touched && f.password.invalid) {
+            <small class="error-message">
+
+              @if (f.password.errors?.['required']) {
+                Password is required.
+              }
+
+              @if (f.password.errors?.['minlength']) {
+                Password must be at least 8 characters.
+              }
+
+            </small>
+          }
+
+        </div>
+
+
+        <!-- FORGOT PASSWORD -->
+        <div class="form-options">
+
+          <a
+            routerLink="/auth/forgot-password"
+            class="forgot-link"
+          >
+            Forgot password?
+          </a>
+
+        </div>
+
+
+        <!-- SIGN IN BUTTON -->
+        <button
+          type="submit"
+          class="btn-signin"
+          [disabled]="isLoading()"
+        >
+
+          @if (isLoading()) {
+            Signing in...
+          } @else {
+            Sign In
+          }
+
+        </button>
+
+      </form>
+
+
+      <!-- REGISTER LINK -->
+      <div class="register-section">
+
+        <p>
+          Don't have an account?
+          <a routerLink="/auth/register">Create an account</a>
+        </p>
+
+      </div>
+
+
+      <!-- LOGIN FOOTER -->
+      <div class="login-footer">
+        <span>Management System</span>
+        <span>Secure Account Access</span>
+      </div>
+
+    </div>
+
+  </section>
+
 </div>

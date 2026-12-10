@@ -1,0 +1,567 @@
+<div class="users-layout">
+
+  <!-- TOP NAVIGATION -->
+  <header class="top-navigation">
+    <div class="nav-brand">
+      <div class="brand-text">
+        <h1>Admin Panel</h1>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <nav class="main-nav">
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        Overview
+      </a>
+
+      <a
+        routerLink="/admin/tasks"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        Tasks
+      </a>
+
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        User Management
+      </a>
+    </nav>
+
+    <div class="nav-account">
+      <div class="account-info">
+        <div class="account-details">
+          <strong>{{ currentUser()?.name || 'Administrator' }}</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()"
+      >
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+      <div>
+        <h1>Manage Users</h1>
+        <p>Manage user accounts, roles, and account access.</p>
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="openCreateForm()"
+      >
+        Create User
+      </button>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (successMessage) {
+      <div class="alert success-alert">
+        <span>{{ successMessage }}</span>
+
+        <button
+          type="button"
+          class="alert-close"
+          (click)="successMessage = ''"
+        >
+          Close
+        </button>
+      </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (errorMessage && !showForm) {
+      <div class="alert error-alert">
+        <span>{{ errorMessage }}</span>
+
+        <button
+          type="button"
+          class="alert-close"
+          (click)="errorMessage = ''"
+        >
+          Close
+        </button>
+      </div>
+    }
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <span>Total Users</span>
+        <h2>{{ totalUsers }}</h2>
+        <p>All registered accounts</p>
+      </div>
+
+      <div class="stat-card">
+        <span>Current Page</span>
+        <h2>{{ currentPage }} / {{ totalPages }}</h2>
+        <p>User management pagination</p>
+      </div>
+
+    </section>
+
+    <!-- FILTERS -->
+    <section class="filter-card">
+
+      <div class="filter-heading">
+        <h3>Filter Users</h3>
+
+        <button
+          type="button"
+          class="text-button"
+          (click)="clearFilters()"
+        >
+          Clear Filters
+        </button>
+      </div>
+
+      <div class="filter-grid">
+
+        <div class="form-group search-group">
+          <label>Search Users</label>
+
+          <input
+            type="text"
+            [(ngModel)]="search"
+            (ngModelChange)="onSearchChange()"
+            placeholder="Search by name or email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Role</label>
+
+          <select
+            [(ngModel)]="selectedRole"
+            (ngModelChange)="onFilterChange()"
+          >
+            <option value="">All Roles</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Account State</label>
+
+          <select
+            [(ngModel)]="selectedStatus"
+            (ngModelChange)="onFilterChange()"
+          >
+            <option value="">All States</option>
+            <option value="active">Active</option>
+            <option value="inactive">Disabled</option>
+          </select>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- USERS TABLE -->
+    <section class="table-card">
+
+      <div class="table-heading">
+        <div>
+          <h3>All Users</h3>
+          <p>{{ totalUsers }} registered account(s)</p>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="loadUsers()"
+          [disabled]="loading"
+        >
+          Refresh
+        </button>
+      </div>
+
+      @if (loading) {
+
+        <div class="loading-state">
+          Loading users...
+        </div>
+
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Account State</th>
+                <th>Date Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (user of users; track user.id; let i = $index) {
+
+                <tr>
+
+                  <!-- CONTINUOUS DISPLAY NUMBER -->
+                  <td class="id-cell">
+                    #{{ (currentPage - 1) * pageLimit + i + 1 }}
+                  </td>
+
+                  <!-- USER -->
+                  <td>
+                    <div class="user-name">
+                      <div class="user-details">
+                        <strong>{{ user.name }}</strong>
+
+                        @if (isCurrentUser(user)) {
+                          <small class="you-label">You</small>
+                        }
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- EMAIL -->
+                  <td class="email-cell">
+                    {{ user.email }}
+                  </td>
+
+                  <!-- ROLE -->
+                  <td>
+                    <select
+                      class="role-select"
+                      [ngModel]="user.role"
+                      (ngModelChange)="updateUserRole(user, $event)"
+                      [disabled]="
+                        changingRoleId === user.id ||
+                        isCurrentUser(user)
+                      "
+                    >
+                      <option value="user">User</option>
+                      <option value="admin">Admin</option>
+                    </select>
+
+                    @if (changingRoleId === user.id) {
+                      <small class="role-processing">
+                        Updating...
+                      </small>
+                    }
+                  </td>
+
+                  <!-- ACCOUNT STATUS -->
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.active-status]="user.isActive"
+                      [class.disabled-status]="!user.isActive"
+                    >
+                      {{ user.isActive ? 'Active' : 'Disabled' }}
+                    </span>
+                  </td>
+
+                  <!-- REGISTRATION DATE -->
+                  <td>
+                    {{ user.createdAt | date:'MMM d, y' }}
+                  </td>
+
+                  <!-- ACTIONS -->
+                  <td>
+                    <div class="action-buttons">
+
+                      <button
+                        type="button"
+                        class="edit-button"
+                        (click)="openEditForm(user)"
+                      >
+                        Edit
+                      </button>
+
+                      @if (
+                        user.isActive &&
+                        (user.role === 'admin' || isCurrentUser(user))
+                      ) {
+
+                        <span
+                          class="protected-label"
+                          [title]="
+                            user.role === 'admin'
+                              ? 'Administrator accounts cannot be disabled.'
+                              : 'You cannot disable your own account.'
+                          "
+                        >
+                          Protected
+                        </span>
+
+                      } @else {
+
+                        <button
+                          type="button"
+                          class="toggle-button"
+                          [class.enable-button]="!user.isActive"
+                          [class.disable-button]="user.isActive"
+                          [disabled]="changingActiveId === user.id"
+                          (click)="toggleUserActive(user)"
+                        >
+                          @if (changingActiveId === user.id) {
+                            Processing...
+                          } @else {
+                            {{ user.isActive ? 'Disable' : 'Enable' }}
+                          }
+                        </button>
+
+                      }
+
+                    </div>
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    No users found.
+                  </td>
+                </tr>
+
+              }
+
+            </tbody>
+          </table>
+
+        </div>
+      }
+
+      <!-- PAGINATION -->
+      <div class="pagination">
+
+        <span>
+          Showing page {{ currentPage }} of {{ totalPages }}
+        </span>
+
+        <div class="pagination-buttons">
+
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="currentPage <= 1 || loading"
+            (click)="changePage(currentPage - 1)"
+          >
+            Previous
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="currentPage >= totalPages || loading"
+            (click)="changePage(currentPage + 1)"
+          >
+            Next
+          </button>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="dashboard-footer">
+      Admin Management System
+    </footer>
+
+  </main>
+
+  <!-- CREATE / EDIT MODAL -->
+  @if (showForm) {
+
+    <div class="modal-overlay">
+
+      <div class="modal-card">
+
+        <!-- MODAL HEADING -->
+        <div class="modal-heading">
+
+          <div>
+            <h2>
+              {{ editingUserId !== null ? 'Edit User' : 'Create User' }}
+            </h2>
+
+            <p>
+              {{
+                editingUserId !== null
+                  ? 'Update account information.'
+                  : 'Add a new user account.'
+              }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            (click)="closeForm()"
+            [disabled]="saving"
+          >
+            Close
+          </button>
+
+        </div>
+
+        <!-- MODAL ERROR -->
+        @if (errorMessage) {
+          <div class="alert error-alert">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <!-- USER FORM -->
+        <form (ngSubmit)="saveUser()">
+
+          <!-- FULL NAME -->
+          <div class="form-group">
+            <label>Full Name</label>
+
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Enter full name"
+              required
+            />
+          </div>
+
+          <!-- EMAIL -->
+          <div class="form-group">
+            <label>Email Address</label>
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="form.email"
+              placeholder="Enter email address"
+              required
+            />
+          </div>
+
+          <!-- PASSWORD -->
+          @if (editingUserId === null) {
+
+            <div class="form-group">
+              <label>Password</label>
+
+              <input
+                type="password"
+                name="password"
+                [(ngModel)]="form.password"
+                placeholder="Enter password"
+                required
+                minlength="8"
+              />
+
+              <small>
+                Password must contain a letter and a number,
+                with at least 8 characters.
+              </small>
+            </div>
+
+          }
+
+          <!-- AGE -->
+          <div class="form-group">
+            <label>Age</label>
+
+            <input
+              type="number"
+              name="age"
+              [(ngModel)]="form.age"
+              min="13"
+              max="120"
+              placeholder="Enter age"
+            />
+          </div>
+
+          <!-- ROLE -->
+          <div class="form-group">
+            <label>Role</label>
+
+            <select
+              name="role"
+              [(ngModel)]="form.role"
+              [disabled]="
+                editingUserId !== null &&
+                editingUserId === currentUser()?.id
+              "
+            >
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+
+            @if (
+              editingUserId !== null &&
+              editingUserId === currentUser()?.id
+            ) {
+              <small>
+                You cannot change your own administrator role.
+              </small>
+            }
+
+          </div>
+
+          <!-- MODAL ACTIONS -->
+          <div class="modal-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeForm()"
+              [disabled]="saving"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="saving"
+            >
+              {{
+                saving
+                  ? 'Saving...'
+                  : (editingUserId !== null ? 'Save Changes' : 'Create User')
+              }}
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
