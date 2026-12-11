@@ -19,6 +19,7 @@ export class UserDashboardComponent implements OnInit {
     this.authService.getCurrentUser().subscribe({
       next: (user) => {
         console.log('Current user loaded:', user);
+        console.log('Registered age:', user.age);
       },
       error: (error) => {
         console.error('Unable to load current user:', error);
@@ -29,7 +30,17 @@ export class UserDashboardComponent implements OnInit {
   get accountAge(): string {
     const age = this.currentUser()?.age;
 
-    return age !== null && age !== undefined ? `${age} years old` : 'Not provided';
+    if (age === null || age === undefined || age === 0) {
+      return 'Not provided';
+    }
+
+    const numericAge = Number(age);
+
+    if (!Number.isFinite(numericAge) || numericAge <= 0) {
+      return 'Not provided';
+    }
+
+    return `${numericAge} years old`;
   }
 
   get memberSince(): string {
@@ -39,7 +50,13 @@ export class UserDashboardComponent implements OnInit {
       return 'Not available';
     }
 
-    return new Date(createdAt).toLocaleDateString('en-US', {
+    const date = new Date(createdAt);
+
+    if (isNaN(date.getTime())) {
+      return 'Not available';
+    }
+
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',

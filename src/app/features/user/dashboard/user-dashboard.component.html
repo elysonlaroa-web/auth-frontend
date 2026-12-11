@@ -55,7 +55,9 @@
     <header class="page-header">
       <div>
         <h1>Dashboard</h1>
-        <p>Welcome back! Here's an overview of your account and activities.</p>
+        <p>
+          Welcome back! Here's an overview of your account and activities.
+        </p>
       </div>
     </header>
 
@@ -66,7 +68,11 @@
 
         <div class="welcome-text">
           <span class="section-label">PERSONAL OVERVIEW</span>
-          <h2>Hello, {{ currentUser()?.name || 'User' }}!</h2>
+
+          <h2>
+            Hello, {{ currentUser()?.name || 'User' }}!
+          </h2>
+
           <p>Welcome to your personal dashboard.</p>
         </div>
 
@@ -101,9 +107,17 @@
             <span class="summary-label">Account Status</span>
 
             <h2
-              [class.status-active]="currentUser()?.isActive"
-              [class.status-inactive]="!currentUser()?.isActive">
-              {{ currentUser()?.isActive ? 'Active' : 'Inactive' }}
+              [class.status-active]="currentUser()?.isActive === true"
+              [class.status-inactive]="currentUser()?.isActive === false">
+
+              @if (currentUser()?.isActive === true) {
+                Active
+              } @else if (currentUser()?.isActive === false) {
+                Inactive
+              } @else {
+                Loading...
+              }
+
             </h2>
 
             <p>Current account status</p>
@@ -178,9 +192,17 @@
               <span>Account Status</span>
 
               <strong
-                [class.status-active]="currentUser()?.isActive"
-                [class.status-inactive]="!currentUser()?.isActive">
-                {{ currentUser()?.isActive ? 'Active' : 'Inactive' }}
+                [class.status-active]="currentUser()?.isActive === true"
+                [class.status-inactive]="currentUser()?.isActive === false">
+
+                @if (currentUser()?.isActive === true) {
+                  Active
+                } @else if (currentUser()?.isActive === false) {
+                  Inactive
+                } @else {
+                  Loading...
+                }
+
               </strong>
             </div>
 
@@ -206,7 +228,9 @@
 
           <div class="empty-state">
 
-            <span class="empty-state-label">TASK MANAGEMENT</span>
+            <span class="empty-state-label">
+              TASK MANAGEMENT
+            </span>
 
             <h3>Your Task Overview</h3>
 

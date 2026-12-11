@@ -82,7 +82,12 @@ export class AuthService {
       }),
       map((response) => {
         this.loadingSignal.set(false);
-        return response.data!;
+
+        if (!response.data) {
+          throw new Error('Invalid login response');
+        }
+
+        return response.data;
       }),
     );
   }
@@ -102,6 +107,7 @@ export class AuthService {
         }),
         map((response) => {
           this.loadingSignal.set(false);
+
           return {
             message: response.data?.message || 'Registration successful',
           };
@@ -110,11 +116,15 @@ export class AuthService {
   }
 
   verifyEmail(token: string): Observable<{ message: string }> {
-    return this.http.get<ApiResponse<null>>(`${this.apiUrl}/auth/verify-email?token=${token}`).pipe(
-      map((response) => ({
-        message: response.message || 'Email verified successfully',
-      })),
-    );
+    return this.http
+      .get<ApiResponse<null>>(`${this.apiUrl}/auth/verify-email`, {
+        params: { token },
+      })
+      .pipe(
+        map((response) => ({
+          message: response.message || 'Email verified successfully',
+        })),
+      );
   }
 
   forgotPassword(email: string): Observable<{ message: string }> {
@@ -136,14 +146,36 @@ export class AuthService {
   }
 
   getCurrentUser(): Observable<User> {
-    return this.http.get<ApiResponse<User>>(`${this.apiUrl}/auth/me`).pipe(
+    return this.http.get<ApiResponse<User | { user: User }>>(`${this.apiUrl}/auth/me`).pipe(
       map((response) => {
-        const user = response.data!;
+        const rawData = response.data;
 
-        this.currentUserSignal.set(user);
-        localStorage.setItem('current_user', JSON.stringify(user));
+        const user =
+          rawData && 'user' in rawData && rawData.user
+            ? rawData.user
+            : (rawData as User | undefined);
 
-        return user;
+        if (!user) {
+          throw new Error('Unable to retrieve user information.');
+        }
+
+        const storedUser = this.currentUserSignal();
+
+        // Keep the previously loaded age if the API omits it.
+        const ageValue = user.age ?? storedUser?.age ?? null;
+
+        const updatedUser: User = {
+          ...user,
+          age: ageValue === null ? null : Number(ageValue),
+        };
+
+        this.currentUserSignal.set(updatedUser);
+
+        localStorage.setItem('current_user', JSON.stringify(updatedUser));
+
+        console.log('Updated user profile:', updatedUser);
+
+        return updatedUser;
       }),
     );
   }
@@ -163,11 +195,19 @@ export class AuthService {
   }
 
   private handleLoginSuccess(authData: AuthResponse): void {
+    const user: User = {
+      ...authData.user,
+      age:
+        authData.user.age === null || authData.user.age === undefined
+          ? null
+          : Number(authData.user.age),
+    };
+
     this.tokenSignal.set(authData.token);
-    this.currentUserSignal.set(authData.user);
+    this.currentUserSignal.set(user);
 
     localStorage.setItem('auth_token', authData.token);
-    localStorage.setItem('current_user', JSON.stringify(authData.user));
+    localStorage.setItem('current_user', JSON.stringify(user));
   }
 
   private getStoredToken(): string | null {
@@ -182,7 +222,7 @@ export class AuthService {
     }
 
     try {
-      return JSON.parse(stored);
+      return JSON.parse(stored) as User;
     } catch {
       return null;
     }
