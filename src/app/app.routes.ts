@@ -42,13 +42,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'verify-email',
-    loadComponent: () =>
-      import('./features/auth/verify-email/verify-email.component').then(
-        (m) => m.VerifyEmailComponent,
-      ),
-  },
-  {
     path: 'reset-password',
     loadComponent: () =>
       import('./features/auth/reset-password/reset-password.component').then(
@@ -65,15 +58,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'user/dashboard',
-    canActivate: [authGuard, roleGuard],
-    data: { role: 'user' },
-    loadComponent: () =>
-      import('./features/user/dashboard/user-dashboard.component').then(
-        (m) => m.UserDashboardComponent,
-      ),
-  },
-  {
     path: 'admin/tasks',
     canActivate: [authGuard, roleGuard],
     data: { role: 'admin' },
@@ -86,6 +70,15 @@ export const routes: Routes = [
     data: { role: 'admin' },
     loadComponent: () =>
       import('./features/admin/users/admin-users.component').then((m) => m.AdminUsersComponent),
+  },
+  {
+    path: 'user/dashboard',
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'user' },
+    loadComponent: () =>
+      import('./features/user/dashboard/user-dashboard.component').then(
+        (m) => m.UserDashboardComponent,
+      ),
   },
   {
     path: 'user/tasks',

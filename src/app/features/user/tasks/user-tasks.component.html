@@ -107,9 +107,7 @@
         <div class="form-panel-header">
 
           <div>
-            <h2>
-              {{ isEditing ? 'Edit Task' : 'Create New Task' }}
-            </h2>
+            <h2>{{ isEditing ? 'Edit Task' : 'Create New Task' }}</h2>
 
             <p>
               {{
@@ -132,9 +130,7 @@
         <form (ngSubmit)="saveTask()">
 
           <div class="form-group">
-            <label for="taskTitle">
-              Task Title <span>*</span>
-            </label>
+            <label for="taskTitle">Task Title <span>*</span></label>
 
             <input
               id="taskTitle"
@@ -147,9 +143,7 @@
           </div>
 
           <div class="form-group">
-            <label for="taskDescription">
-              Description
-            </label>
+            <label for="taskDescription">Description</label>
 
             <textarea
               id="taskDescription"
@@ -160,32 +154,23 @@
             </textarea>
           </div>
 
-          <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
 
-            <div class="form-group">
-              <label for="taskPriority">
-                Priority
-              </label>
+            <select
+              id="taskPriority"
+              name="priority"
+              [(ngModel)]="taskForm.priority">
 
-              <select
-                id="taskPriority"
-                name="priority"
-                [(ngModel)]="taskForm.priority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
 
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-
-              </select>
-            </div>
-
-
+            </select>
           </div>
 
           <div class="form-group">
-            <label for="taskDueDate">
-              Due Date
-            </label>
+            <label for="taskDueDate">Due Date</label>
 
             <input
               id="taskDueDate"
@@ -221,10 +206,116 @@
 
       </section>
 
+      <!-- TASK DETAILS -->
+      <section class="task-form-panel details-panel" *ngIf="showDetails && selectedTask">
+
+        <div class="form-panel-header">
+
+          <div>
+            <span class="section-label">TASK INFORMATION</span>
+            <h2>Task Details</h2>
+            <p>Complete information about your selected task.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            (click)="closeTaskDetails()">
+            Close
+          </button>
+
+        </div>
+
+        <div class="task-details-content">
+
+          <div class="detail-item">
+            <label>Task ID</label>
+            <p>#{{ selectedTask.id }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Task Title</label>
+            <p class="detail-title">{{ selectedTask.title }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Description</label>
+            <p>{{ selectedTask.description || 'No description provided' }}</p>
+          </div>
+
+          <div class="details-grid">
+
+            <div class="detail-item">
+              <label>Priority</label>
+              <p>
+                <span
+                  class="priority-badge"
+                  [ngClass]="'priority-' + selectedTask.priority">
+                  {{ getPriorityLabel(selectedTask.priority) }}
+                </span>
+              </p>
+            </div>
+
+            <div class="detail-item">
+              <label>Status</label>
+              <p>
+                <span
+                  class="status-badge"
+                  [ngClass]="'status-' + selectedTask.status">
+                  {{ getStatusLabel(selectedTask.status) }}
+                </span>
+              </p>
+            </div>
+
+          </div>
+
+          <div class="detail-item">
+            <label>Due Date</label>
+            <p>
+              {{
+                selectedTask.dueDate
+                  ? (selectedTask.dueDate | date:'MMMM d, y')
+                  : 'No due date'
+              }}
+            </p>
+          </div>
+
+          <div class="detail-item">
+            <label>Created At</label>
+            <p>{{ selectedTask.createdAt | date:'MMMM d, y, h:mm a' }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Last Updated</label>
+            <p>{{ selectedTask.updatedAt | date:'MMMM d, y, h:mm a' }}</p>
+          </div>
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeTaskDetails()">
+              Close
+            </button>
+
+            <button
+              type="button"
+              class="save-button"
+              *ngIf="selectedTask.isActive"
+              (click)="editSelectedTask()">
+              Edit Task
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
       <!-- TASK PANEL -->
       <section class="task-panel">
 
-        <!-- PANEL HEADING -->
         <div class="panel-heading">
 
           <div>
@@ -316,15 +407,21 @@
 
               <tr *ngFor="let task of tasks; let i = index">
 
-                <!-- CONTINUOUS DISPLAY NUMBER -->
                 <td class="task-id">
                   #{{ (currentPage - 1) * pageLimit + i + 1 }}
                 </td>
 
-                <!-- TASK INFORMATION -->
                 <td class="task-details">
 
-                  <strong>{{ task.title }}</strong>
+                  <strong
+                    class="clickable-task-title"
+                    role="button"
+                    tabindex="0"
+                    (click)="openTaskDetails(task)"
+                    (keydown.enter)="openTaskDetails(task)"
+                    (keydown.space)="openTaskDetails(task); $event.preventDefault()">
+                    {{ task.title }}
+                  </strong>
 
                   <span>
                     {{ task.description || 'No description provided' }}
@@ -338,7 +435,6 @@
 
                 </td>
 
-                <!-- PRIORITY -->
                 <td>
                   <span
                     class="priority-badge"
@@ -347,7 +443,6 @@
                   </span>
                 </td>
 
-                <!-- STATUS -->
                 <td>
                   <span
                     class="status-badge"
@@ -356,7 +451,6 @@
                   </span>
                 </td>
 
-                <!-- DUE DATE -->
                 <td class="due-date">
                   {{
                     task.dueDate
@@ -365,7 +459,6 @@
                   }}
                 </td>
 
-                <!-- ACTIONS -->
                 <td>
                   <div class="action-buttons">
 
@@ -375,13 +468,11 @@
                       *ngIf="task.status !== 'completed' && task.isActive"
                       [disabled]="changingStatusId === task.id"
                       (click)="markTaskDone(task)">
-
                       {{
                         changingStatusId === task.id
                           ? 'Updating...'
                           : 'Mark Done'
                       }}
-
                     </button>
 
                     <button
@@ -412,17 +503,11 @@
 
               </tr>
 
-              <!-- EMPTY STATE -->
               <tr *ngIf="tasks.length === 0">
 
                 <td colspan="6" class="empty-state">
-
                   <strong>No tasks found</strong>
-
-                  <p>
-                    Create a new task or adjust your search filters.
-                  </p>
-
+                  <p>Create a new task or adjust your search filters.</p>
                 </td>
 
               </tr>

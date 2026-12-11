@@ -6,12 +6,15 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 
+type UserGender = 'Male' | 'Female' | 'Prefer not to say' | '';
+
 interface ManagedUser {
   id: number;
   name: string;
   email: string;
   role: 'admin' | 'user';
   age: number | null;
+  gender: UserGender | null;
   isActive: boolean;
   isVerified?: boolean;
   createdAt: string;
@@ -23,6 +26,7 @@ interface UserForm {
   email: string;
   password: string;
   age: number | null;
+  gender: UserGender;
   role: 'admin' | 'user';
 }
 
@@ -94,6 +98,7 @@ export class AdminUsersComponent implements OnInit {
       email: '',
       password: '',
       age: null,
+      gender: '',
       role: 'user',
     };
   }
@@ -193,6 +198,7 @@ export class AdminUsersComponent implements OnInit {
       email: user.email,
       password: '',
       age: user.age,
+      gender: user.gender ?? '',
       role: user.role,
     };
 
@@ -204,6 +210,10 @@ export class AdminUsersComponent implements OnInit {
 
   // CLOSE FORM
   closeForm(): void {
+    if (this.saving) {
+      return;
+    }
+
     this.showForm = false;
     this.editingUserId = null;
     this.form = this.emptyForm();
@@ -229,6 +239,11 @@ export class AdminUsersComponent implements OnInit {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       this.errorMessage = 'Please enter a valid email address.';
+      return;
+    }
+
+    if (!this.form.gender) {
+      this.errorMessage = 'Please select a gender.';
       return;
     }
 
@@ -264,6 +279,7 @@ export class AdminUsersComponent implements OnInit {
         name,
         email,
         age: age ?? null,
+        gender: this.form.gender,
         role: this.form.role,
       };
 
@@ -288,6 +304,7 @@ export class AdminUsersComponent implements OnInit {
         email,
         password: this.form.password,
         age,
+        gender: this.form.gender,
         role: this.form.role,
       };
 

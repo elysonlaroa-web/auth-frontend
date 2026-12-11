@@ -2,72 +2,60 @@
 <div class="admin-layout">
 
   <!-- TOP NAVIGATION -->
-  
-<!-- TOP NAVIGATION -->
+  <header class="top-navigation">
 
-<!-- TOP NAVIGATION -->
-<header class="top-navigation">
-
-  <!-- BRAND -->
-  <div class="nav-brand">
-    <div class="brand-text">
-      <h1>Admin Panel</h1>
-      <span>Management System</span>
-    </div>
-  </div>
-
-  <!-- NAVIGATION LINKS -->
-  <nav class="main-nav">
-
-    <a
-      routerLink="/admin/dashboard"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      class="nav-link">
-      Overview
-    </a>
-
-    <a
-      routerLink="/admin/tasks"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      class="nav-link">
-      Tasks
-    </a>
-
-    <a
-      routerLink="/admin/users"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      class="nav-link">
-      User Management
-    </a>
-
-  </nav>
-
-  <!-- ACCOUNT -->
-  <div class="nav-account">
-
-    <div class="account-info">
-      <div class="account-details">
-        <strong>
-          {{ authService.currentUser()?.name || 'Administrator' }}
-        </strong>
-        <span>Administrator</span>
+    <div class="nav-brand">
+      <div class="brand-text">
+        <h1>Admin Panel</h1>
+        <span>Management System</span>
       </div>
     </div>
 
-    <button
-      type="button"
-      class="logout-button"
-      (click)="logout()">
-      Logout
-    </button>
+    <nav class="main-nav">
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        Overview
+      </a>
 
-  </div>
+      <a
+        routerLink="/admin/tasks"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        Tasks
+      </a>
 
-</header>
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link">
+        User Management
+      </a>
+    </nav>
 
+    <div class="nav-account">
+      <div class="account-info">
+        <div class="account-details">
+          <strong>
+            {{ authService.currentUser()?.name || 'Administrator' }}
+          </strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+        Logout
+      </button>
+    </div>
+
+  </header>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
@@ -140,6 +128,127 @@
           </span>
         </div>
 
+        <!-- TASK DETAILS -->
+        @if (showDetails && selectedTask) {
+          <section class="task-details-panel">
+
+            <div class="details-heading">
+              <div>
+                <h3>Task Details</h3>
+                <p>View the complete information for this task.</p>
+              </div>
+
+              <button
+                type="button"
+                class="details-close-button"
+                (click)="closeTaskDetails()">
+                Close
+              </button>
+            </div>
+
+            <div class="details-content">
+
+              <div class="detail-item">
+                <span>Task ID</span>
+                <strong>#{{ selectedTask.id }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Task Title</span>
+                <strong>{{ selectedTask.title }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Assigned User</span>
+                <strong>{{ selectedTask.user?.name || 'Unknown User' }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>User Email</span>
+                <strong>
+                  {{ selectedTask.user?.email || 'No email available' }}
+                </strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Priority</span>
+                <span
+                  class="priority-badge"
+                  [ngClass]="'priority-' + selectedTask.priority">
+                  {{ getPriorityLabel(selectedTask.priority) }}
+                </span>
+              </div>
+
+              <div class="detail-item">
+                <span>Status</span>
+                <span
+                  class="status-badge"
+                  [ngClass]="'status-' + selectedTask.status">
+                  {{ getStatusLabel(selectedTask.status) }}
+                </span>
+              </div>
+
+              <div class="detail-item">
+                <span>Due Date</span>
+                <strong>
+                  {{
+                    selectedTask.dueDate
+                      ? (selectedTask.dueDate | date:'MMMM d, y')
+                      : 'No due date'
+                  }}
+                </strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Task Availability</span>
+                <strong>
+                  {{ selectedTask.isActive ? 'Enabled' : 'Disabled' }}
+                </strong>
+              </div>
+
+              <div class="detail-item full-width">
+                <span>Description</span>
+                <p class="detail-description">
+                  {{ selectedTask.description || 'No description provided.' }}
+                </p>
+              </div>
+
+              <div class="detail-item">
+                <span>Date Created</span>
+                <strong>
+                  {{ selectedTask.createdAt | date:'MMM d, y, h:mm a' }}
+                </strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Last Updated</span>
+                <strong>
+                  {{ selectedTask.updatedAt | date:'MMM d, y, h:mm a' }}
+                </strong>
+              </div>
+
+            </div>
+
+            <div class="details-actions">
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="!selectedTask.isActive"
+                (click)="editSelectedTask()">
+                Edit Task
+              </button>
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="closeTaskDetails()">
+                Close Details
+              </button>
+            </div>
+
+          </section>
+        }
+
         <!-- CREATE / EDIT FORM -->
         @if (showModal) {
           <section class="task-form-panel">
@@ -170,10 +279,8 @@
 
               <div class="form-grid">
 
-                <!-- TASK TITLE -->
                 <div class="form-group">
                   <label for="title">Task Title *</label>
-
                   <input
                     id="title"
                     name="title"
@@ -184,10 +291,8 @@
                     required>
                 </div>
 
-                <!-- PRIORITY -->
                 <div class="form-group">
                   <label for="priority">Priority</label>
-
                   <select
                     id="priority"
                     name="priority"
@@ -198,10 +303,8 @@
                   </select>
                 </div>
 
-                <!-- DUE DATE -->
                 <div class="form-group">
                   <label for="dueDate">Due Date (Optional)</label>
-
                   <input
                     id="dueDate"
                     name="dueDate"
@@ -209,10 +312,8 @@
                     [(ngModel)]="taskForm.dueDate">
                 </div>
 
-                <!-- ASSIGN USER -->
                 <div class="form-group">
                   <label for="userId">Assign To *</label>
-
                   <select
                     id="userId"
                     name="userId"
@@ -235,11 +336,9 @@
                   }
                 </div>
 
-                <!-- STATUS WHEN EDITING -->
                 @if (isEditing) {
                   <div class="form-group">
                     <label for="status">Status</label>
-
                     <select
                       id="status"
                       name="status"
@@ -253,7 +352,6 @@
 
               </div>
 
-              <!-- DESCRIPTION -->
               <div class="form-group description-group">
                 <label for="description">
                   Description (Optional)
@@ -268,7 +366,6 @@
                 </textarea>
               </div>
 
-              <!-- FORM ACTIONS -->
               <div class="form-actions">
                 <button
                   type="submit"
@@ -297,10 +394,8 @@
         <!-- FILTERS -->
         <div class="filters">
 
-          <!-- SEARCH -->
           <div class="search-field">
             <label for="taskSearch">Search Tasks</label>
-
             <input
               id="taskSearch"
               type="text"
@@ -309,12 +404,10 @@
               (ngModelChange)="applyFilters()">
           </div>
 
-          <!-- TASK STATUS -->
           <div class="filter-field status-filter">
             <label>Task Status</label>
 
             <div class="status-filter-buttons">
-
               <button
                 type="button"
                 [class.active]="selectedStatus === ''"
@@ -335,14 +428,11 @@
                 (click)="changeStatus('completed')">
                 Done
               </button>
-
             </div>
           </div>
 
-          <!-- PRIORITY -->
           <div class="filter-field">
             <label for="priorityFilter">Priority</label>
-
             <select
               id="priorityFilter"
               [(ngModel)]="selectedPriority"
@@ -354,10 +444,8 @@
             </select>
           </div>
 
-          <!-- ASSIGNED USER -->
           <div class="filter-field">
             <label for="assignedUserFilter">Assigned User</label>
-
             <select
               id="assignedUserFilter"
               [(ngModel)]="selectedUserId"
@@ -371,14 +459,11 @@
                   {{ user.isActive ? '' : '(Disabled)' }}
                 </option>
               }
-
             </select>
           </div>
 
-          <!-- ACCOUNT STATE -->
           <div class="filter-field">
             <label for="userStateFilter">Account State</label>
-
             <select
               id="userStateFilter"
               [(ngModel)]="selectedUserState"
@@ -402,9 +487,7 @@
 
             <div class="empty-state">
               <div class="empty-icon">☑</div>
-
               <h3>No tasks found</h3>
-
               <p>
                 There are no tasks matching your search or filters.
               </p>
@@ -436,16 +519,18 @@
                 @for (task of tasks; track task.id; let i = $index) {
                   <tr>
 
-                    <!-- CONTINUOUS DISPLAY NUMBER -->
                     <td class="task-id">
                       #{{ (currentPage - 1) * pageLimit + i + 1 }}
                     </td>
 
-                    <!-- TASK -->
+                    <!-- CLICKABLE TASK TITLE -->
                     <td>
-                      <strong class="task-title">
+                      <button
+                        type="button"
+                        class="task-title task-title-button"
+                        (click)="openTaskDetails(task)">
                         {{ task.title }}
-                      </strong>
+                      </button>
 
                       <small class="task-description">
                         {{ task.description || 'No description' }}
@@ -504,7 +589,6 @@
                     <td>
                       <div class="action-buttons">
 
-                        <!-- MARK DONE / REOPEN -->
                         @if (task.status !== 'completed') {
                           <button
                             type="button"
@@ -523,7 +607,6 @@
                           </button>
                         }
 
-                        <!-- EDIT -->
                         <button
                           type="button"
                           class="edit-button"
@@ -532,7 +615,6 @@
                           Edit
                         </button>
 
-                        <!-- DISABLE / ENABLE -->
                         @if (task.isActive !== false) {
                           <button
                             type="button"
@@ -583,7 +665,6 @@
             </span>
 
             <div class="pagination-buttons">
-
               <button
                 type="button"
                 [disabled]="currentPage <= 1"
@@ -597,8 +678,8 @@
                 (click)="goToPage(currentPage + 1)">
                 Next
               </button>
-
             </div>
+
           </div>
         }
 

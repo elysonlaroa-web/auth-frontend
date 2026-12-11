@@ -70,10 +70,14 @@ export class UserTasksComponent implements OnInit {
   totalPages = 1;
   totalTasks = 0;
 
-  // FORM
+  // CREATE / EDIT FORM
   showModal = false;
   isEditing = false;
   editingTaskId: number | null = null;
+
+  // TASK DETAILS
+  showDetails = false;
+  selectedTask: Task | null = null;
 
   taskForm = {
     title: '',
@@ -144,10 +148,20 @@ export class UserTasksComponent implements OnInit {
         this.tasks = [...(response.data ?? [])].sort((a, b) => a.id - b.id);
 
         this.totalTasks = response.meta?.total ?? this.tasks.length;
-
         this.totalPages = Math.max(response.meta?.totalPages ?? 1, 1);
 
         this.loading = false;
+
+        // Keep selected task details synchronized after refresh.
+        if (this.selectedTask) {
+          const updatedTask = this.tasks.find((task) => task.id === this.selectedTask?.id);
+
+          if (updatedTask) {
+            this.selectedTask = updatedTask;
+          } else {
+            this.closeTaskDetails();
+          }
+        }
       },
 
       error: (error: HttpErrorResponse) => {
@@ -158,7 +172,7 @@ export class UserTasksComponent implements OnInit {
   }
 
   // ==========================================
-  // AUTOMATIC FILTERS
+  // FILTERS
   // ==========================================
 
   onFilterChange(): void {
@@ -197,10 +211,54 @@ export class UserTasksComponent implements OnInit {
   }
 
   // ==========================================
+  // OPEN TASK DETAILS
+  // ==========================================
+
+  openTaskDetails(task: Task): void {
+    this.selectedTask = task;
+    this.showDetails = true;
+
+    this.showModal = false;
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
+  // ==========================================
+  // CLOSE TASK DETAILS
+  // ==========================================
+
+  closeTaskDetails(): void {
+    this.showDetails = false;
+    this.selectedTask = null;
+  }
+
+  // ==========================================
+  // EDIT FROM TASK DETAILS
+  // ==========================================
+
+  editSelectedTask(): void {
+    if (!this.selectedTask) {
+      return;
+    }
+
+    const task = this.selectedTask;
+
+    if (!task.isActive) {
+      this.errorMessage = 'Disabled tasks cannot be edited. Contact your administrator.';
+      return;
+    }
+
+    this.closeTaskDetails();
+    this.openEditModal(task);
+  }
+
+  // ==========================================
   // CREATE TASK
   // ==========================================
 
   openCreateModal(): void {
+    this.closeTaskDetails();
+
     this.isEditing = false;
     this.editingTaskId = null;
 
@@ -225,9 +283,10 @@ export class UserTasksComponent implements OnInit {
   openEditModal(task: Task): void {
     if (!task.isActive) {
       this.errorMessage = 'Disabled tasks cannot be edited. Contact your administrator.';
-
       return;
     }
+
+    this.closeTaskDetails();
 
     this.isEditing = true;
     this.editingTaskId = task.id;
@@ -292,12 +351,12 @@ export class UserTasksComponent implements OnInit {
     this.successMessage = '';
 
     let formattedDueDate: string | null = null;
+
     if (this.taskForm.dueDate) {
       const [year, month, day] = this.taskForm.dueDate.split('-').map(Number);
+
       formattedDueDate =
-        year && month && day
-          ? new Date(Date.UTC(year, month - 1, day)).toISOString()
-          : new Date(this.taskForm.dueDate).toISOString();
+        year && month && day ? new Date(Date.UTC(year, month - 1, day)).toISOString() : null;
     }
 
     const payload = {
@@ -325,7 +384,6 @@ export class UserTasksComponent implements OnInit {
 
           error: (error: HttpErrorResponse) => {
             this.errorMessage = this.getErrorMessage(error);
-
             this.saving = false;
           },
         });
@@ -347,7 +405,6 @@ export class UserTasksComponent implements OnInit {
 
       error: (error: HttpErrorResponse) => {
         this.errorMessage = this.getErrorMessage(error);
-
         this.saving = false;
       },
     });
@@ -371,15 +428,12 @@ export class UserTasksComponent implements OnInit {
       .subscribe({
         next: () => {
           this.changingStatusId = null;
-
           this.successMessage = 'Task marked as done successfully.';
-
           this.loadTasks();
         },
 
         error: (error: HttpErrorResponse) => {
           this.changingStatusId = null;
-
           this.errorMessage = this.getErrorMessage(error);
         },
       });
@@ -403,15 +457,12 @@ export class UserTasksComponent implements OnInit {
       .subscribe({
         next: () => {
           this.changingStatusId = null;
-
           this.successMessage = 'Task reopened successfully.';
-
           this.loadTasks();
         },
 
         error: (error: HttpErrorResponse) => {
           this.changingStatusId = null;
-
           this.errorMessage = this.getErrorMessage(error);
         },
       });

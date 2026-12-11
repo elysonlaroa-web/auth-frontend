@@ -89,11 +89,15 @@ export class AdminTasksComponent implements OnInit {
   totalPages = 1;
   totalTasks = 0;
 
-  // MODAL
+  // CREATE / EDIT FORM
   showModal = false;
   isEditing = false;
   editingTaskId: number | null = null;
   editingAssignedUserName = '';
+
+  // TASK DETAILS
+  showDetails = false;
+  selectedTask: Task | null = null;
 
   // TASK FORM
   taskForm = {
@@ -153,6 +157,15 @@ export class AdminTasksComponent implements OnInit {
         this.totalTasks = response.meta?.total ?? this.tasks.length;
         this.totalPages = Math.max(response.meta?.totalPages ?? 1, 1);
         this.loading = false;
+
+        // Keep selected task details updated after refreshing.
+        if (this.selectedTask) {
+          const updatedTask = this.tasks.find((task) => task.id === this.selectedTask?.id);
+
+          if (updatedTask) {
+            this.selectedTask = updatedTask;
+          }
+        }
       },
       error: (error: HttpErrorResponse) => {
         this.errorMessage = this.getErrorMessage(error);
@@ -182,6 +195,36 @@ export class AdminTasksComponent implements OnInit {
   // GET ACTIVE USERS FOR ASSIGNMENT
   get activeUsers(): ActiveUser[] {
     return this.users.filter((user) => user.isActive);
+  }
+
+  // OPEN TASK DETAILS
+  openTaskDetails(task: Task): void {
+    this.selectedTask = task;
+    this.showDetails = true;
+    this.errorMessage = '';
+  }
+
+  // CLOSE TASK DETAILS
+  closeTaskDetails(): void {
+    this.showDetails = false;
+    this.selectedTask = null;
+  }
+
+  // EDIT TASK FROM DETAILS
+  editSelectedTask(): void {
+    if (!this.selectedTask) {
+      return;
+    }
+
+    if (!this.selectedTask.isActive) {
+      this.errorMessage = 'Disabled tasks cannot be edited. Enable the task first.';
+      return;
+    }
+
+    const task = this.selectedTask;
+
+    this.closeTaskDetails();
+    this.openEditModal(task);
   }
 
   // APPLY FILTERS
@@ -221,6 +264,8 @@ export class AdminTasksComponent implements OnInit {
 
   // CREATE TASK
   openCreateModal(): void {
+    this.closeTaskDetails();
+
     this.isEditing = false;
     this.editingTaskId = null;
     this.editingAssignedUserName = '';
@@ -355,7 +400,7 @@ export class AdminTasksComponent implements OnInit {
     });
   }
 
-  // ENABLE OR DISABLE TASK WITHOUT CONFIRMATION
+  // ENABLE OR DISABLE TASK
   toggleTaskActive(task: Task): void {
     if (this.changingActiveId !== null) {
       return;
@@ -377,6 +422,13 @@ export class AdminTasksComponent implements OnInit {
             currentTask.id === task.id ? { ...currentTask, isActive: newActiveState } : currentTask,
           );
 
+          if (this.selectedTask?.id === task.id) {
+            this.selectedTask = {
+              ...this.selectedTask,
+              isActive: newActiveState,
+            };
+          }
+
           this.changingActiveId = null;
 
           this.successMessage = newActiveState
@@ -397,7 +449,9 @@ export class AdminTasksComponent implements OnInit {
     }
 
     this.http
-      .put<ApiResponse<Task>>(`${this.apiUrl}/tasks/${task.id}`, { status: 'completed' })
+      .put<ApiResponse<Task>>(`${this.apiUrl}/tasks/${task.id}`, {
+        status: 'completed',
+      })
       .subscribe({
         next: () => {
           this.successMessage = 'Task marked as done successfully.';
@@ -418,7 +472,9 @@ export class AdminTasksComponent implements OnInit {
     }
 
     this.http
-      .put<ApiResponse<Task>>(`${this.apiUrl}/tasks/${task.id}`, { status: 'pending' })
+      .put<ApiResponse<Task>>(`${this.apiUrl}/tasks/${task.id}`, {
+        status: 'pending',
+      })
       .subscribe({
         next: () => {
           this.successMessage = 'Task reopened successfully.';
