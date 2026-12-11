@@ -264,22 +264,26 @@ export class UserTasksComponent implements OnInit {
   // ==========================================
 
   saveTask(): void {
+    if (this.saving) {
+      return;
+    }
+
     const currentUser = this.authService.currentUser();
 
     if (!currentUser?.id) {
       this.errorMessage = 'Unable to identify your account. Please log in again.';
-
       return;
     }
 
-    if (!this.taskForm.title.trim()) {
+    const trimmedTitle = this.taskForm.title.trim();
+
+    if (!trimmedTitle) {
       this.errorMessage = 'Please enter a task title.';
       return;
     }
 
-    if (this.taskForm.title.trim().length < 2) {
+    if (trimmedTitle.length < 2) {
       this.errorMessage = 'Task title must contain at least 2 characters.';
-
       return;
     }
 
@@ -287,13 +291,20 @@ export class UserTasksComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
+    let formattedDueDate: string | null = null;
+    if (this.taskForm.dueDate) {
+      const [year, month, day] = this.taskForm.dueDate.split('-').map(Number);
+      formattedDueDate =
+        year && month && day
+          ? new Date(Date.UTC(year, month - 1, day)).toISOString()
+          : new Date(this.taskForm.dueDate).toISOString();
+    }
+
     const payload = {
-      title: this.taskForm.title.trim(),
-      description: this.taskForm.description.trim() || null,
-      status: this.taskForm.status,
+      title: trimmedTitle,
+      description: this.taskForm.description?.trim() ?? '',
       priority: this.taskForm.priority,
-      dueDate: this.taskForm.dueDate || null,
-      userId: currentUser.id,
+      dueDate: formattedDueDate,
     };
 
     // UPDATE TASK
@@ -304,6 +315,8 @@ export class UserTasksComponent implements OnInit {
           next: () => {
             this.saving = false;
             this.showModal = false;
+            this.isEditing = false;
+            this.editingTaskId = null;
 
             this.successMessage = 'Task updated successfully.';
 
