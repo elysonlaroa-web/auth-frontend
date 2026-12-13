@@ -10,6 +10,7 @@ export interface User {
   email: string;
   role: 'admin' | 'user';
   age: number | null;
+  gender: string | null;
   isActive: boolean;
   createdAt: string;
 }

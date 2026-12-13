@@ -129,125 +129,160 @@
         </div>
 
         <!-- TASK DETAILS -->
-        @if (showDetails && selectedTask) {
-          <section class="task-details-panel">
+        
+<!-- TASK DETAILS MODAL -->
+@if (showDetails && selectedTask) {
+  <div
+    class="task-details-overlay"
+    (click)="closeTaskDetails()">
 
-            <div class="details-heading">
-              <div>
-                <h3>Task Details</h3>
-                <p>View the complete information for this task.</p>
-              </div>
+    <section
+      class="task-details-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="taskDetailsTitle"
+      (click)="$event.stopPropagation()">
 
-              <button
-                type="button"
-                class="details-close-button"
-                (click)="closeTaskDetails()">
-                Close
-              </button>
-            </div>
+      <!-- MODAL HEADER -->
+      <div class="details-modal-header">
+        <div>
+          <span class="details-eyebrow">TASK INFORMATION</span>
+          <h3 id="taskDetailsTitle">Task Details</h3>
+          <p>View the complete information for this task.</p>
+        </div>
 
-            <div class="details-content">
+        <button
+          type="button"
+          class="details-close-icon"
+          aria-label="Close task details"
+          (click)="closeTaskDetails()">
+          &times;
+        </button>
+      </div>
 
-              <div class="detail-item">
-                <span>Task ID</span>
-                <strong>#{{ selectedTask.id }}</strong>
-              </div>
+      <!-- TASK ID AND STATUS -->
+      <div class="details-summary">
+        <div>
+          <span class="details-label">TASK REFERENCE</span>
+          <strong class="details-task-id">#{{ selectedTask.id }}</strong>
+        </div>
 
-              <div class="detail-item">
-                <span>Task Title</span>
-                <strong>{{ selectedTask.title }}</strong>
-              </div>
+        <span
+          class="status-badge"
+          [ngClass]="'status-' + selectedTask.status">
+          {{ getStatusLabel(selectedTask.status) }}
+        </span>
+      </div>
 
-              <div class="detail-item">
-                <span>Assigned User</span>
-                <strong>{{ selectedTask.user?.name || 'Unknown User' }}</strong>
-              </div>
+      <!-- DETAILS GRID -->
+      <div class="details-content">
 
-              <div class="detail-item">
-                <span>User Email</span>
-                <strong>
-                  {{ selectedTask.user?.email || 'No email available' }}
-                </strong>
-              </div>
+        <div class="detail-item">
+          <span class="details-label">TASK TITLE</span>
+          <strong>{{ selectedTask.title }}</strong>
+        </div>
 
-              <div class="detail-item">
-                <span>Priority</span>
-                <span
-                  class="priority-badge"
-                  [ngClass]="'priority-' + selectedTask.priority">
-                  {{ getPriorityLabel(selectedTask.priority) }}
-                </span>
-              </div>
+        <div class="detail-item">
+          <span class="details-label">PRIORITY</span>
+          <div>
+            <span
+              class="priority-badge"
+              [ngClass]="'priority-' + selectedTask.priority">
+              {{ getPriorityLabel(selectedTask.priority) }}
+            </span>
+          </div>
+        </div>
 
-              <div class="detail-item">
-                <span>Status</span>
-                <span
-                  class="status-badge"
-                  [ngClass]="'status-' + selectedTask.status">
-                  {{ getStatusLabel(selectedTask.status) }}
-                </span>
-              </div>
+        <div class="detail-item">
+          <span class="details-label">ASSIGNED USER</span>
+          <strong>{{ selectedTask.user?.name || 'Unknown User' }}</strong>
+        </div>
 
-              <div class="detail-item">
-                <span>Due Date</span>
-                <strong>
-                  {{
-                    selectedTask.dueDate
-                      ? (selectedTask.dueDate | date:'MMMM d, y')
-                      : 'No due date'
-                  }}
-                </strong>
-              </div>
+        <div class="detail-item">
+          <span class="details-label">USER EMAIL</span>
+          <strong class="detail-email">
+            {{ selectedTask.user?.email || 'No email available' }}
+          </strong>
+        </div>
 
-              <div class="detail-item">
-                <span>Task Availability</span>
-                <strong>
-                  {{ selectedTask.isActive ? 'Enabled' : 'Disabled' }}
-                </strong>
-              </div>
+        <div class="detail-item">
+          <span class="details-label">DUE DATE</span>
+          <strong>
+            {{
+              selectedTask.dueDate
+                ? (selectedTask.dueDate | date:'MMMM d, y')
+                : 'No due date'
+            }}
+          </strong>
+        </div>
 
-              <div class="detail-item full-width">
-                <span>Description</span>
-                <p class="detail-description">
-                  {{ selectedTask.description || 'No description provided.' }}
-                </p>
-              </div>
+        <div class="detail-item">
+          <span class="details-label">TASK AVAILABILITY</span>
+          <div>
+            <span
+              class="availability-badge"
+              [class.availability-enabled]="selectedTask.isActive"
+              [class.availability-disabled]="!selectedTask.isActive">
+              <span class="availability-dot"></span>
+              {{ selectedTask.isActive ? 'Enabled' : 'Disabled' }}
+            </span>
+          </div>
+        </div>
 
-              <div class="detail-item">
-                <span>Date Created</span>
-                <strong>
-                  {{ selectedTask.createdAt | date:'MMM d, y, h:mm a' }}
-                </strong>
-              </div>
+      </div>
 
-              <div class="detail-item">
-                <span>Last Updated</span>
-                <strong>
-                  {{ selectedTask.updatedAt | date:'MMM d, y, h:mm a' }}
-                </strong>
-              </div>
+      <!-- DESCRIPTION -->
+      <div class="details-description-section">
+        <span class="details-label">DESCRIPTION</span>
 
-            </div>
+        <p class="detail-description">
+          {{ selectedTask.description || 'No description provided.' }}
+        </p>
+      </div>
 
-            <div class="details-actions">
-              <button
-                type="button"
-                class="primary-button"
-                [disabled]="!selectedTask.isActive"
-                (click)="editSelectedTask()">
-                Edit Task
-              </button>
+      <!-- TIMESTAMPS -->
+      <div class="details-timestamps">
 
-              <button
-                type="button"
-                class="secondary-button"
-                (click)="closeTaskDetails()">
-                Close Details
-              </button>
-            </div>
+        <div class="timestamp-item">
+          <span class="details-label">DATE CREATED</span>
+          <strong>
+            {{ selectedTask.createdAt | date:'MMM d, y, h:mm a' }}
+          </strong>
+        </div>
 
-          </section>
-        }
+        <div class="timestamp-item">
+          <span class="details-label">LAST UPDATED</span>
+          <strong>
+            {{ selectedTask.updatedAt | date:'MMM d, y, h:mm a' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- MODAL FOOTER -->
+      <div class="details-modal-footer">
+
+        <button
+          type="button"
+          class="details-edit-button"
+          [disabled]="!selectedTask.isActive"
+          (click)="editSelectedTask()">
+          Edit Task
+        </button>
+
+        <button
+          type="button"
+          class="details-cancel-button"
+          (click)="closeTaskDetails()">
+          Close
+        </button>
+
+      </div>
+
+    </section>
+  </div>
+}
+
 
         <!-- CREATE / EDIT FORM -->
         @if (showModal) {

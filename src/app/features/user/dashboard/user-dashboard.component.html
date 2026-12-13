@@ -184,6 +184,11 @@
             </div>
 
             <div class="detail-row">
+              <span>Gender</span>
+              <strong>{{ accountGender }}</strong>
+            </div>
+
+            <div class="detail-row">
               <span>Member Since</span>
               <strong>{{ memberSince }}</strong>
             </div>
@@ -213,39 +218,163 @@
         <!-- ACTIVITIES PANEL -->
         <section class="dashboard-panel activity-panel">
 
-          <div class="panel-heading">
+          <div class="panel-heading activity-heading">
             <div>
               <h2>My Activities</h2>
               <p>Monitor your personal task activities.</p>
             </div>
 
-            <a
-              routerLink="/user/tasks"
-              class="view-all-link">
-              View My Tasks
-            </a>
+            <div class="activity-actions">
+
+              <button
+                type="button"
+                class="refresh-button"
+                (click)="refreshTasks()"
+                [disabled]="loadingTasks">
+                {{ loadingTasks ? 'Refreshing...' : 'Refresh' }}
+              </button>
+
+              <a
+                routerLink="/user/tasks"
+                class="view-all-link">
+                View My Tasks
+              </a>
+
+            </div>
           </div>
 
-          <div class="empty-state">
+          <!-- TASK SUMMARY -->
+          <div class="activity-summary-grid">
 
-            <span class="empty-state-label">
-              TASK MANAGEMENT
-            </span>
+            <div class="activity-summary-card">
+              <span>Total Tasks</span>
+              <strong>{{ totalTasks }}</strong>
+            </div>
 
-            <h3>Your Task Overview</h3>
+            <div class="activity-summary-card pending-summary">
+              <span>Pending</span>
+              <strong>{{ pendingTasks }}</strong>
+            </div>
 
-            <p>
-              Your personal task statistics and activities will appear here.
-              You can manage and monitor your assigned tasks in the My Tasks
-              section.
-            </p>
+            <div class="activity-summary-card completed-summary">
+              <span>Completed</span>
+              <strong>{{ completedTasks }}</strong>
+            </div>
 
-            <a
-              routerLink="/user/tasks"
-              class="primary-button">
-              Go to My Tasks
+          </div>
+
+          <!-- RECENT TASK ACTIVITIES -->
+          <div class="recent-activities">
+
+            <div class="recent-activities-heading">
+              <h3>Recent Task Activities</h3>
+              <span>Latest 5 tasks</span>
+            </div>
+
+            <!-- LOADING -->
+            @if (loadingTasks) {
+
+              <div class="activity-message">
+                <p>Loading your task activities...</p>
+              </div>
+
+            }
+
+            <!-- ERROR -->
+            @else if (taskErrorMessage) {
+
+              <div class="activity-message error-message">
+                <p>{{ taskErrorMessage }}</p>
+
+                <button
+                  type="button"
+                  class="retry-button"
+                  (click)="refreshTasks()">
+                  Try Again
+                </button>
+              </div>
+
+            }
+
+            <!-- EMPTY -->
+            @else if (tasks.length === 0) {
+
+              <div class="activity-message">
+                <h3>No Tasks Yet</h3>
+                <p>
+                  You currently have no tasks assigned to your account.
+                  Your task activities will appear here when tasks become available.
+                </p>
+
+                <a
+                  routerLink="/user/tasks"
+                  class="primary-button">
+                  Go to My Tasks
+                </a>
+              </div>
+
+            }
+
+            <!-- TASK LIST -->
+            @else {
+
+              <div class="activity-list">
+
+                @for (task of recentTasks; track task.id) {
+
+                  <article class="activity-item">
+
+                    <div class="activity-item-header">
+
+                      <div class="activity-task-info">
+                        <h4>{{ task.title }}</h4>
+
+                        <p>
+                          {{ task.description || 'No description provided.' }}
+                        </p>
+                      </div>
+
+                      <span
+                        class="task-status"
+                        [ngClass]="'status-' + task.status">
+                        {{ getStatusLabel(task.status) }}
+                      </span>
+
+                    </div>
+
+                    <div class="activity-item-details">
+
+                      <span
+                        class="task-priority"
+                        [ngClass]="'priority-' + task.priority">
+                        {{ getPriorityLabel(task.priority) }} Priority
+                      </span>
+
+                      <span class="task-due-date">
+                        @if (task.dueDate) {
+                          Due: {{ task.dueDate | date:'mediumDate' }}
+                        } @else {
+                          No due date
+                        }
+                      </span>
+
+                    </div>
+
+                  </article>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- VIEW ALL TASKS -->
+          <div class="activity-footer">
+            <a routerLink="/user/tasks" class="view-all-tasks-button">
+              View All My Tasks
             </a>
-
           </div>
 
         </section>

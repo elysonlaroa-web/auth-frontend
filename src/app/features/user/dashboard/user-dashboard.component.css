@@ -268,7 +268,7 @@
 }
 
 /* ==========================================
-   SUMMARY CARDS
+   ACCOUNT SUMMARY CARDS
 ========================================== */
 
 .stats-grid {
@@ -379,24 +379,8 @@
   line-height: 1.5;
 }
 
-/* VIEW TASKS LINK */
-
-.view-all-link {
-  color: #404040;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.2s ease;
-}
-
-.view-all-link:hover {
-  color: #171717;
-  text-decoration: underline;
-}
-
 /* ==========================================
-   PROFILE OVERVIEW
+   PROFILE PANEL
 ========================================== */
 
 .profile-overview {
@@ -433,9 +417,7 @@
   text-transform: capitalize;
 }
 
-/* ==========================================
-   PROFILE DETAILS
-========================================== */
+/* PROFILE DETAILS */
 
 .profile-details {
   padding: 0 22px;
@@ -471,7 +453,7 @@
 }
 
 /* ==========================================
-   MY ACTIVITIES
+   MY ACTIVITIES PANEL
 ========================================== */
 
 .activity-panel {
@@ -479,65 +461,350 @@
   flex-direction: column;
 }
 
-.empty-state {
-  flex: 1;
-  min-height: 350px;
+.activity-heading {
+  flex-wrap: wrap;
+}
+
+/* ACTIVITY ACTIONS */
+
+.activity-actions {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 40px 30px;
-  text-align: center;
+  gap: 15px;
 }
 
-.empty-state-label {
-  margin-bottom: 13px;
-  color: #737373;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.empty-state h3 {
-  margin: 0 0 12px;
-  color: #262626;
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.empty-state p {
-  max-width: 400px;
-  margin: 0 0 24px;
-  color: #737373;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* ==========================================
-   PRIMARY BUTTON
-========================================== */
-
-.primary-button {
-  min-height: 39px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 18px;
-  border: 1px solid #262626;
-  border-radius: 7px;
-  background: #262626;
-  color: #ffffff;
-  font-family: inherit;
+.view-all-link {
+  color: #404040;
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.view-all-link:hover {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.refresh-button {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #404040;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
-.primary-button:hover {
+.refresh-button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   TASK SUMMARY
+========================================== */
+
+.activity-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.activity-summary-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 7px;
+  background: #fafafa;
+}
+
+.activity-summary-card span {
+  color: #737373;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.activity-summary-card strong {
+  color: #262626;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+/* PENDING */
+
+.pending-summary {
+  background: #fffaf0;
+  border-color: #f2dfb5;
+}
+
+.pending-summary strong {
+  color: #a66a00;
+}
+
+/* IN PROGRESS */
+
+.progress-summary {
+  background: #f0f6ff;
+  border-color: #d6e5fa;
+}
+
+.progress-summary strong {
+  color: #2563a6;
+}
+
+/* COMPLETED */
+
+.completed-summary {
+  background: #f0faf3;
+  border-color: #d2ead9;
+}
+
+.completed-summary strong {
+  color: #287548;
+}
+
+/* ==========================================
+   RECENT TASK ACTIVITIES
+========================================== */
+
+.recent-activities {
+  flex: 1;
+  padding: 20px 22px;
+}
+
+.recent-activities-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.recent-activities-heading h3 {
+  margin: 0;
+  color: #262626;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.recent-activities-heading span {
+  color: #737373;
+  font-size: 11px;
+}
+
+/* TASK LIST */
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  padding: 17px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.activity-item:first-child {
+  padding-top: 5px;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.activity-task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-task-info h4 {
+  margin: 0 0 7px;
+  color: #262626;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.activity-task-info p {
+  margin: 0;
+  color: #737373;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   TASK STATUS BADGES
+========================================== */
+
+.task-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: #fff4d6;
+  color: #946200;
+}
+
+.status-in_progress {
+  background: #e8f1ff;
+  color: #245b9b;
+}
+
+.status-completed {
+  background: #e8f6ec;
+  color: #287548;
+}
+
+/* ==========================================
+   TASK PRIORITY
+========================================== */
+
+.activity-item-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 13px;
+}
+
+.task-priority {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.priority-low {
+  background: #f0f0f0;
+  color: #525252;
+}
+
+.priority-medium {
+  background: #fff4d6;
+  color: #946200;
+}
+
+.priority-high {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.task-due-date {
+  color: #737373;
+  font-size: 10px;
+}
+
+/* ==========================================
+   LOADING, ERROR AND EMPTY STATES
+========================================== */
+
+.activity-message {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  text-align: center;
+}
+
+.activity-message h3 {
+  margin: 0 0 9px;
+  color: #262626;
+  font-size: 16px;
+}
+
+.activity-message p {
+  max-width: 380px;
+  margin: 0;
+  color: #737373;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.error-message p {
+  color: #b42318;
+}
+
+/* RETRY BUTTON */
+
+.retry-button {
+  margin-top: 15px;
+  padding: 8px 15px;
+  border: 1px solid #262626;
+  border-radius: 6px;
+  background: #262626;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry-button:hover {
   background: #444444;
-  border-color: #444444;
+}
+
+/* ==========================================
+   VIEW ALL TASKS FOOTER
+========================================== */
+
+.activity-footer {
+  display: flex;
+  justify-content: center;
+  padding: 16px 22px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.view-all-tasks-button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border: 1px solid #262626;
+  border-radius: 6px;
+  background: #262626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.view-all-tasks-button:hover {
+  background: #444444;
 }
 
 /* ==========================================
@@ -570,7 +837,15 @@
     min-height: 350px;
   }
 
+  .activity-summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
 }
+
+/* ==========================================
+   TABLET AND MOBILE
+========================================== */
 
 @media (max-width: 700px) {
 
@@ -687,12 +962,57 @@
     padding: 0 18px;
   }
 
-  .empty-state {
-    min-height: 300px;
-    padding: 30px 20px;
+  /* ACTIVITY RESPONSIVENESS */
+
+  .activity-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .activity-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .activity-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 18px;
+  }
+
+  .activity-summary-card {
+    padding: 13px 11px;
+  }
+
+  .activity-summary-card strong {
+    font-size: 21px;
+  }
+
+  .recent-activities {
+    padding: 18px;
+  }
+
+  .activity-item-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .task-status {
+    align-self: flex-start;
+  }
+
+  .recent-activities-heading {
+    align-items: flex-start;
+  }
+
+  .activity-footer {
+    padding: 15px 18px;
   }
 
 }
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+========================================== */
 
 @media (max-width: 400px) {
 
@@ -741,8 +1061,29 @@
     font-size: 11px;
   }
 
-  .empty-state {
-    padding: 25px 15px;
+  .activity-summary-grid {
+    gap: 9px;
+    padding: 14px;
+  }
+
+  .activity-summary-card {
+    padding: 12px 10px;
+  }
+
+  .activity-summary-card strong {
+    font-size: 20px;
+  }
+
+  .recent-activities {
+    padding: 16px 14px;
+  }
+
+  .activity-item-details {
+    gap: 8px;
+  }
+
+  .activity-footer {
+    padding: 14px;
   }
 
 }

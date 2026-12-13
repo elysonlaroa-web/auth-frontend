@@ -1115,3 +1115,507 @@ tbody tr:hover {
     font-size: 12px;
   }
 }
+
+/* =========================================
+   TASK DETAILS MODAL
+========================================= */
+
+.task-details-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+
+  animation: detailsOverlayFade 0.2s ease;
+}
+
+.task-details-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 13px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+
+  animation: detailsModalShow 0.25s ease;
+}
+
+/* HEADER */
+
+.details-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 25px 28px 21px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.details-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+
+  color: #737373;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.details-modal-header h3 {
+  margin: 0;
+  color: #171717;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.details-modal-header p {
+  margin: 7px 0 0;
+  color: #737373;
+  font-size: 13px;
+}
+
+.details-close-icon {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e5e5e5;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #525252;
+
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.details-close-icon:hover {
+  background: #262626;
+  border-color: #262626;
+  color: #ffffff;
+}
+
+/* TASK SUMMARY */
+
+.details-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 20px 28px;
+  background: #fafafa;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.details-label {
+  display: block;
+  margin-bottom: 7px;
+
+  color: #737373;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.details-task-id {
+  color: #262626;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* DETAILS GRID */
+
+.details-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+
+  padding: 10px 28px 5px;
+}
+
+.detail-item {
+  min-width: 0;
+  padding: 17px 10px 17px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.detail-item strong {
+  display: block;
+  overflow-wrap: anywhere;
+
+  color: #262626;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detail-email {
+  font-size: 13px !important;
+  color: #525252 !important;
+}
+
+/* AVAILABILITY */
+
+.availability-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 5px 10px;
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.availability-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.availability-enabled {
+  background: #e7f8ee;
+  color: #168452;
+}
+
+.availability-enabled .availability-dot {
+  background: #168452;
+}
+
+.availability-disabled {
+  background: #f5f5f5;
+  color: #737373;
+}
+
+.availability-disabled .availability-dot {
+  background: #a3a3a3;
+}
+
+/* DESCRIPTION */
+
+.details-description-section {
+  padding: 21px 28px;
+}
+
+.detail-description {
+  min-height: 65px;
+  padding: 14px 15px;
+  margin: 0;
+
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fafafa;
+
+  color: #525252;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* TIMESTAMPS */
+
+.details-timestamps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+
+  padding: 17px 28px;
+  background: #fafafa;
+  border-top: 1px solid #eeeeee;
+}
+
+.timestamp-item {
+  min-width: 0;
+}
+
+.timestamp-item strong {
+  display: block;
+  color: #525252;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+.details-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+
+  padding: 19px 28px;
+  border-top: 1px solid #eeeeee;
+  background: #ffffff;
+}
+
+.details-edit-button,
+.details-cancel-button {
+  min-width: 115px;
+  padding: 11px 17px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.details-edit-button {
+  background: #262626;
+  border-color: #262626;
+  color: #ffffff;
+}
+
+.details-edit-button:hover:not(:disabled) {
+  background: #404040;
+  border-color: #404040;
+}
+
+.details-edit-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.details-cancel-button {
+  background: #ffffff;
+  border-color: #d4d4d4;
+  color: #262626;
+}
+
+.details-cancel-button:hover {
+  background: #f5f5f5;
+  border-color: #a3a3a3;
+}
+
+/* ANIMATIONS */
+
+@keyframes detailsOverlayFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes detailsModalShow {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .task-details-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .task-details-modal {
+    max-height: 94vh;
+    border-radius: 10px;
+  }
+
+  .details-modal-header {
+    padding: 20px 18px;
+  }
+
+  .details-modal-header h3 {
+    font-size: 20px;
+  }
+
+  .details-summary {
+    padding: 17px 18px;
+  }
+
+  .details-content {
+    padding: 8px 18px;
+    grid-template-columns: 1fr;
+  }
+
+  .detail-item {
+    padding: 13px 0;
+  }
+
+  .details-description-section {
+    padding: 17px 18px;
+  }
+
+  .details-timestamps {
+    grid-template-columns: 1fr;
+    padding: 16px 18px;
+    gap: 14px;
+  }
+
+  .details-modal-footer {
+    padding: 16px 18px;
+  }
+
+  .details-edit-button,
+  .details-cancel-button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* =========================================
+   CLICKABLE TASK TITLE BUTTONS
+========================================= */
+
+.task-title-button {
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #262626;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.task-title-button:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.task-title-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* TASK DESCRIPTION */
+.task-description {
+  display: block;
+  margin-top: 5px;
+  color: #737373;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 190px;
+}
+
+.action-buttons button {
+  min-height: 32px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mark-done-button {
+  background: #e7f8ee;
+  border-color: #bbdfc9 !important;
+  color: #168452;
+}
+
+.mark-done-button:hover:not(:disabled) {
+  background: #168452;
+  color: #ffffff;
+}
+
+.reopen-button {
+  background: #f5f5f5;
+  border-color: #d4d4d4 !important;
+  color: #525252;
+}
+
+.reopen-button:hover:not(:disabled) {
+  background: #262626;
+  color: #ffffff;
+}
+
+.edit-button {
+  background: #eff6ff;
+  border-color: #bfdbfe !important;
+  color: #2563eb;
+}
+
+.edit-button:hover:not(:disabled) {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.disable-button {
+  background: #fef2f2;
+  border-color: #fecaca !important;
+  color: #dc2626;
+}
+
+.disable-button:hover:not(:disabled) {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.enable-button {
+  background: #e7f8ee;
+  border-color: #bbdfc9 !important;
+  color: #168452;
+}
+
+.enable-button:hover:not(:disabled) {
+  background: #168452;
+  color: #ffffff;
+}
+
+.action-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
